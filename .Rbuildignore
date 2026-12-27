@@ -14,3 +14,7 @@
 ^docs$
 ^Makefile$
 ^pkgdown$
+^tasks$
+^CLAUDE\.md$
+^wiki$
+^knowledge$
