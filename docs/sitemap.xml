@@ -1,18 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://kvasilopoulos.github.io/ihpdr//index.html</loc>
-  </url>
-  <url>
-    <loc>https://kvasilopoulos.github.io/ihpdr//reference/ihpd_browse.html</loc>
-  </url>
-  <url>
-    <loc>https://kvasilopoulos.github.io/ihpdr//reference/ihpd_get.html</loc>
-  </url>
-  <url>
-    <loc>https://kvasilopoulos.github.io/ihpdr//reference/ihpd_release_dates.html</loc>
-  </url>
-  <url>
-    <loc>https://kvasilopoulos.github.io/ihpdr//reference/pipe.html</loc>
-  </url>
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/404.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/authors.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/CODE_OF_CONDUCT.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/CONTRIBUTING.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/index.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/ISSUE_TEMPLATE.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/LICENSE.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/news/index.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/ihpd_browse.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/ihpd_countries.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/ihpd_get.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/ihpd_release_dates.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/ihpd_versions.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/index.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/reference/pipe.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/ihpdr/SUPPORT.html</loc></url>
 </urlset>
+
