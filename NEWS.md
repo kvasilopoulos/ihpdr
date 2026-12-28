@@ -6,6 +6,7 @@
 
 ### Bug fixes:
 * `ihpd_get("gsadf")` labelled the lag 4 results as lag 1.
+* `ihpd_get("gsadf")` returned only the first 23 countries, leaving out the ones added later (Slovenia, Colombia and Portugal).
 
 # ihpdr 1.2.1
 

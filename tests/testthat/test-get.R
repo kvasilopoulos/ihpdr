@@ -40,3 +40,7 @@ test_that("bsadf has the right elements",{
   expect_equal(sum(gsadf$lag == 1), sum(gsadf$lag == 4))
   expect_true(all(sig %in% c(0.90, 0.95, 0.99)))
 })
+
+test_that("gsadf and bsadf cover the same countries", {
+  expect_setequal(ihpd_get("gsadf")$country, ihpd_get("bsadf")$country)
+})

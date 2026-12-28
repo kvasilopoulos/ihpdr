@@ -129,11 +129,14 @@ ihpd_get_gsadf <- function(.version, .access_info) {
     set_names("sig", "sadf", "gsadf") %>%
     gather(tstat, crit, -sig)
 
+  # countries start at row 8 and run to the first empty cell
+  rows <- seq(8, which(is.na(lag1[[1]]) & seq_len(nrow(lag1)) > 8)[1] - 1)
+
   list(
-    format_excel_gsadf(lag1[8:30, 1:3], "rhpi", lag = 1),
-    format_excel_gsadf(lag1[8:30, c(1,4:5)], "ratio", lag = 1),
-    format_excel_gsadf(lag4[8:30, 1:3], "rhpi", lag = 4),
-    format_excel_gsadf(lag4[8:30, c(1,4:5)], "ratio", lag = 4)
+    format_excel_gsadf(lag1[rows, 1:3], "rhpi", lag = 1),
+    format_excel_gsadf(lag1[rows, c(1,4:5)], "ratio", lag = 1),
+    format_excel_gsadf(lag4[rows, 1:3], "rhpi", lag = 4),
+    format_excel_gsadf(lag4[rows, c(1,4:5)], "ratio", lag = 4)
        ) %>%
     reduce(full_join, by = c("tstat", "country", "type", "lag", "value")) %>%
     full_join(cv, by = "tstat") %>%
