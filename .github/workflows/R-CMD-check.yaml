@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  schedule:
+    # weekly, to notice changes to the Dallas Fed files
+    - cron: '0 6 * * 1'
 
 name: R-CMD-check
 
