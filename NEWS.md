@@ -12,7 +12,7 @@
 * `ihpd_get("gsadf")` no longer warns about a many-to-many join.
 
 ### Changes to the Dallas Fed files:
-* Sheets, countries and blocks are now found by their names and headings, so added countries are picked up. A layout the package does not recognise stops with an error instead of returning wrong data.
+* Sheets, countries and blocks are now found by their names and headings, so added countries are picked up. A layout the package does not recognize stops with an error instead of returning wrong data.
 * The latest version is the highest version number, not the first link on the page.
 * `ihpd_get("bsadf")` no longer fails for version 1401, or returns duplicated rows for version 1601.
 
