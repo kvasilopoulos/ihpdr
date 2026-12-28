@@ -1,16 +1,18 @@
+## Changes
+
+Bug fixes: missing countries and wrong lag labels in the GSADF data, clean
+failure when offline or on HTTP errors, and reading the source workbooks by
+name instead of fixed cell ranges. See NEWS.md.
+
 ## Test environments
 
-* local OS MS install, R 4.0.1
-* Continuous Integration
-  * Ubuntu Trusty 14.04 on travis-ci (devel and release)
-  * macOS on travis-ci (devel and release)
-  * Windows Server 2012 on appveyor (devel and release)
-* Rhub
-  * Windows Server 2008 R2 SP1, R-devel, 32/64 bit
-  * Debian Linux, R-devel, GCC ASAN/UBSAN
-  * Fedora Linux, R-devel, clang, gfortran
+* local Windows 11, R 4.6.1
 * win-builder (devel and release)
+* GitHub Actions: macOS, Windows and Ubuntu (devel, release, oldrel-1)
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
+
+* "checking for non-standard things in the check directory ... NOTE: ''NULL''"
+  is a local Windows artefact; the package writes no such file.

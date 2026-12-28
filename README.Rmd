@@ -18,9 +18,9 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/ihpdr)](https://CRAN.R-project.org/package=ihpdr)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://www.tidyverse.org/lifecycle/#stable)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-CMD-check](https://github.com/kvasilopoulos/ihpdr/workflows/R-CMD-check/badge.svg)](https://github.com/kvasilopoulos/ihpdr/actions)
-[![Codecov test coverage](https://codecov.io/gh/kvasilopoulos/ihpdr/branch/master/graph/badge.svg)](https://codecov.io/gh/kvasilopoulos/ihpdr?branch=master)
+[![Codecov test coverage](https://codecov.io/gh/kvasilopoulos/ihpdr/branch/master/graph/badge.svg)](https://app.codecov.io/gh/kvasilopoulos/ihpdr?branch=master)
 <!-- badges: end -->
 
 The goal of {ihpdr} is to fetch data from the [International House Price Database](https://www.dallasfed.org/institute/houseprice#tab1), compiled 
@@ -63,7 +63,7 @@ library(tidyverse)
 
 ### Raw Data
 
-```{r rhpi}
+```{r rhpi, fig.alt="Real house price index by country"}
 raw_data <- ihpdr::ihpd_get()
 
 ggplot(raw_data, aes(Date, rhpi)) + 
@@ -74,7 +74,7 @@ ggplot(raw_data, aes(Date, rhpi)) +
 
 ### Exuberance Indicators - Date-stamping 
 
-```{r exuber-ind, warning=FALSE}
+```{r exuber-ind, warning=FALSE, fig.alt="BSADF statistics of real house prices by country with critical values"}
 bsadf_data <- ihpdr::ihpd_get("bsadf")
 
 bsadf_data %>% 

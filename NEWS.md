@@ -2,7 +2,7 @@
 
 ### New functions:
 * `ihpd_countries()`: lists all countries
-* `ihpf_versions()`: lists all available versions
+* `ihpd_versions()`: lists all available versions
 
 ### Bug fixes:
 * `ihpd_get("gsadf")` labeled the lag 4 results as lag 1.

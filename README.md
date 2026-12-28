@@ -8,10 +8,10 @@
 [![CRAN
 status](https://www.r-pkg.org/badges/version/ihpdr)](https://CRAN.R-project.org/package=ihpdr)
 [![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://www.tidyverse.org/lifecycle/#stable)
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-CMD-check](https://github.com/kvasilopoulos/ihpdr/workflows/R-CMD-check/badge.svg)](https://github.com/kvasilopoulos/ihpdr/actions)
 [![Codecov test
-coverage](https://codecov.io/gh/kvasilopoulos/ihpdr/branch/master/graph/badge.svg)](https://codecov.io/gh/kvasilopoulos/ihpdr?branch=master)
+coverage](https://codecov.io/gh/kvasilopoulos/ihpdr/branch/master/graph/badge.svg)](https://app.codecov.io/gh/kvasilopoulos/ihpdr?branch=master)
 <!-- badges: end -->
 
 The goal of {ihpdr} is to fetch data from the [International House Price
@@ -99,7 +99,7 @@ ggplot(raw_data, aes(Date, rhpi)) +
   facet_wrap(~country, ncol = 4) 
 ```
 
-<img src="man/figures/README-rhpi-1.png" width="100%" />
+<img src="man/figures/README-rhpi-1.png" alt="Real house price index by country" width="100%" />
 
 ### Exuberance Indicators - Date-stamping
 
@@ -116,4 +116,4 @@ bsadf_data %>%
   theme_bw()
 ```
 
-<img src="man/figures/README-exuber-ind-1.png" width="100%" />
+<img src="man/figures/README-exuber-ind-1.png" alt="BSADF statistics of real house prices by country with critical values" width="100%" />
