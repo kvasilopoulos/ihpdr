@@ -15,7 +15,7 @@ URL: https://kvasilopoulos.github.io/ihpdr/,
 BugReports: https://github.com/kvasilopoulos/ihpdr/issues
 Imports: 
     curl (>= 4.3),
-    dplyr (>= 0.8.3),
+    dplyr (>= 1.1.0),
     httr (>= 1.4.0),
     lubridate (>= 1.7.4),
     magrittr (>= 1.5),

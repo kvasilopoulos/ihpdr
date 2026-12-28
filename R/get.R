@@ -17,9 +17,12 @@ set_version <- function(tbl, url) {
 #' @importFrom dplyr mutate full_join
 #' @importFrom lubridate yq
 #' @importFrom rlang !! enquo
-format_excel_raw <- function(x, sheet_num, nm, ...) {
+format_excel_raw <- function(x, sheet, nm, ...) {
+  # some older files have "HPI " with a trailing space
+  sheets <- readxl::excel_sheets(x)
+  sheet <- c(sheets[trimws(sheets) == sheet], sheet)[1]
   suppressMessages({
-    read_excel(x, sheet = sheet_num) %>%
+    read_excel(x, sheet = sheet) %>%
       dplyr::rename(Date = 1) %>%
       dplyr::mutate(Date = Date %>% lubridate::yq()) %>%
       tidyr::gather(country, !!enquo(nm), -Date, ...)
@@ -35,79 +38,103 @@ ihpd_get_raw <- function(.version, .access_info) {
   on.exit(file.remove(tf))
 
   list(
-    format_excel_raw(tf, 2, "hpi"),
-    format_excel_raw(tf, 3, "rhpi"),
-    format_excel_raw(tf, 4, "pdi"),
-    format_excel_raw(tf, 5, "rpdi")) %>%
+    format_excel_raw(tf, "HPI", "hpi"),
+    format_excel_raw(tf, "RHPI", "rhpi"),
+    format_excel_raw(tf, "PDI", "pdi"),
+    format_excel_raw(tf, "RPDI", "rpdi")) %>%
     reduce(full_join, by = c("Date", "country")) %>%
     drop_na() %>%
     set_source(tf) %>%
     set_version(tf)
 }
 
-# Bsadf -------------------------------------------------------------------
+# Exuberance --------------------------------------------------------------
 
-
-format_excel_bsadf <- function(x, nm, nms, ...) {
-  x %>% slice(-1) %>% set_names(nms) %>%
-    dplyr::rename(Date = 1) %>%
-    dplyr::mutate(Date = Date %>% lubridate::yq()) %>%
-    tidyr::gather(country, !!enquo(nm), -Date, -crit, ...)
+# The sheets are read as text and the blocks are found by their headings, so
+# that added countries or quarters are picked up without a code change.
+read_sheet <- function(tf, sheet, ...) {
+  readxl::read_excel(tf, sheet = sheet, col_types = "text", na = c("", "NA"),
+                     .name_repair = "minimal", ...)
 }
 
+# BSADF: one block for prices and one for the ratio, each starting at a DATE
+# column, followed by the critical values and one column per country
+parse_bsadf <- function(x, lag) {
+  start <- which(names(x) == "DATE")
+  if (length(start) != 2) layout_changed("expected two DATE columns")
+  ends <- c(start[2] - 1, ncol(x))
+
+  blocks <- lapply(1:2, function(i) {
+    block <- x[, start[i]:ends[i]]
+    block <- block[, !is.na(names(block)) & names(block) != ""]
+    if (ncol(block) < 3 || !grepl("CRITICAL", names(block)[2])) {
+      layout_changed("no critical values next to DATE")
+    }
+    names(block)[1:2] <- c("Date", "crit")
+    block %>%
+      dplyr::filter(!is.na(Date)) %>%
+      tidyr::gather(country, value, -Date, -crit) %>%
+      dplyr::mutate(
+        Date = lubridate::yq(Date), crit = as.numeric(crit),
+        value = as.numeric(value), type = c("rhpi", "ratio")[i], lag = lag
+      )
+  })
+  if (!setequal(blocks[[1]]$country, blocks[[2]]$country)) {
+    layout_changed("price and ratio blocks list different countries")
+  }
+  dplyr::bind_rows(blocks) %>%
+    select(Date, country, type, lag, value, crit)
+}
+
+# GSADF: a table of critical values and, under the "Country" heading, one row
+# per country with the price (columns 2-3) and ratio (columns 4-5) statistics
+parse_gsadf <- function(x, lag) {
+  first <- x[[1]]
+  header <- which(first %in% "Country")
+  if (length(header) != 1 || header < 2 || header == nrow(x)) {
+    layout_changed("no Country table")
+  }
+  titles <- unlist(x[header - 1, c(2, 4)])
+  if (!all(startsWith(titles, c("Real", "Ratio")) %in% TRUE)) {
+    layout_changed("price and ratio columns have moved")
+  }
+  rows <- seq(header + 1, nrow(x))
+  rows <- rows[cumsum(is.na(first[rows])) == 0]
+
+  sig <- suppressWarnings(as.numeric(first))
+  cv_rows <- which(seq_along(sig) < header & sig %in% c(0.9, 0.95, 0.99))
+  if (length(rows) == 0 || length(cv_rows) != 3) {
+    layout_changed("no countries or critical values")
+  }
+  cv <- x[cv_rows, 1:3] %>%
+    set_names("sig", "sadf", "gsadf") %>%
+    gather(tstat, crit, -sig) %>%
+    mutate_at(vars(crit, sig), as.numeric)
+
+  stats <- function(cols, type) {
+    x[rows, cols] %>%
+      set_names("country", "sadf", "gsadf") %>%
+      mutate(type = type, lag = lag) %>%
+      mutate_at(vars(sadf, gsadf), as.numeric) %>%
+      gather(tstat, value, -country, -type, -lag)
+  }
+  dplyr::bind_rows(stats(1:3, "rhpi"), stats(c(1, 4:5), "ratio")) %>%
+    dplyr::full_join(cv, by = "tstat", relationship = "many-to-many") %>%
+    select(country, type, tstat, lag, value, crit, sig)
+}
 
 ihpd_get_bsadf <- function(.version, .access_info) {
 
   tf <- ihpd_tf(version = .version, regex = "hpta[0-9]", access_info = .access_info)
   tf %||% return(invisible(NULL))
   on.exit(file.remove(tf))
-  # tf <- "inst/hpta2001.xlsx"
 
-  nms <- read_excel(tf, sheet = 2, range = "G2:BQ2", .name_repair = "minimal") %>%
-    names() %>% unique()
-  nms[1:2] <- c("Date", "crit")
-  nms <- nms[nms != ""]
-
-  suppressMessages({
-    lag1 <- readxl::read_excel(tf, sheet = 2, skip = 1, na = c("", "NA"))[,-c(1:6)]
-    lag4 <- readxl::read_excel(tf, sheet = 3, skip = 1, na = c("", "NA"))[,-c(1:6)]
-  })
-
-  split_at <- which(colSums(is.na(lag1)) == nrow(lag1))
-
-  tbl_lag1 <-
-    list(
-      format_excel_bsadf(lag1[, 1:(split_at - 1)], nm = "rhpi", nms),
-      format_excel_bsadf(lag1[, (split_at + 1):ncol(lag1)], nm = "ratio", nms)
-      ) %>%
-    reduce(full_join, by = c("Date", "crit", "country")) %>%
-    mutate(lag = 1) %>%
-    gather(type, value, -Date, -country, -crit, -lag)
-
-  tbl_lag4 <-
-    list(
-      format_excel_bsadf(lag4[, 1:(split_at - 1)], nm = "rhpi", nms),
-      format_excel_bsadf(lag4[, (split_at + 1):ncol(lag1)], nm = "ratio", nms)
-    ) %>%
-    reduce(full_join, by = c("Date", "crit", "country")) %>%
-    mutate(lag = 4) %>%
-    gather(type, value, -Date, -country, -crit, -lag)
-
-   full_join(tbl_lag1, tbl_lag4,
-             by = c("country", "Date", "crit", "type", "lag", "value")) %>%
-     select(Date, country, type, lag, value, crit) %>%
-     set_source(tf) %>%
-     set_version(tf)
-}
-
-# GSADF -------------------------------------------------------------------
-
-format_excel_gsadf <- function(x, nm, lag = 1) {
-  x %>%
-    set_names("country", "sadf", "gsadf") %>%
-    mutate(type = nm, lag = lag) %>%
-    mutate_at(vars(sadf, gsadf), as.numeric) %>%
-    gather(tstat, value, -country, -type, -lag)
+  dplyr::bind_rows(
+    parse_bsadf(read_sheet(tf, "LAG=1", skip = 1), lag = 1),
+    parse_bsadf(read_sheet(tf, "LAG=4", skip = 1), lag = 4)
+  ) %>%
+    set_source(tf) %>%
+    set_version(tf)
 }
 
 ihpd_get_gsadf <- function(.version, .access_info) {
@@ -116,32 +143,18 @@ ihpd_get_gsadf <- function(.version, .access_info) {
   tf %||% return(invisible(NULL))
   on.exit(file.remove(tf))
 
-  nms <- readxl::read_excel(tf, sheet = 2, range = "G2:AE2") %>%
-    dplyr::rename(Date = DATE, crit = "95% CRITICAL VALUES") %>%
-    names()
-
-  suppressMessages({
-    lag1 <- readxl::read_excel(tf, sheet = 2, skip = 1, na = c("", "NA"))
-    lag4 <- readxl::read_excel(tf, sheet = 3, skip = 1, na = c("", "NA"))
+  out <- lapply(c(1, 4), function(lag) {
+    sheet <- paste0("LAG=", lag)
+    gsadf <- parse_gsadf(read_sheet(tf, sheet, col_names = FALSE), lag)
+    # the BSADF headings are a second list of countries: catch a cut-off table
+    bsadf <- parse_bsadf(read_sheet(tf, sheet, skip = 1), lag)
+    if (!setequal(gsadf$country, bsadf$country)) {
+      layout_changed("GSADF and BSADF list different countries")
+    }
+    gsadf
   })
 
-  cv <- lag1[3:5, 1:3] %>%
-    set_names("sig", "sadf", "gsadf") %>%
-    gather(tstat, crit, -sig)
-
-  # countries start at row 8 and run to the first empty cell
-  rows <- seq(8, which(is.na(lag1[[1]]) & seq_len(nrow(lag1)) > 8)[1] - 1)
-
-  list(
-    format_excel_gsadf(lag1[rows, 1:3], "rhpi", lag = 1),
-    format_excel_gsadf(lag1[rows, c(1,4:5)], "ratio", lag = 1),
-    format_excel_gsadf(lag4[rows, 1:3], "rhpi", lag = 4),
-    format_excel_gsadf(lag4[rows, c(1,4:5)], "ratio", lag = 4)
-       ) %>%
-    reduce(full_join, by = c("tstat", "country", "type", "lag", "value")) %>%
-    full_join(cv, by = "tstat") %>%
-    mutate_at(vars(crit, sig), as.numeric) %>%
-    select(country, type, tstat, lag, value, crit, sig) %>%
+  dplyr::bind_rows(out) %>%
     set_source(tf) %>%
     set_version(tf)
 }
@@ -259,8 +272,7 @@ ihpd_release_dates <- function() {
 ihpd_versions <- function() {
   search_url <- ihpd_files(regex = "hp[0-9]")
   search_url %||% return(invisible(NULL))
-  type <- gsub("\\[0-9]", "", "hp[0-9]")
-  gsub(paste0(".*",type, "(.+)",".xlsx"), "\\1", search_url)
+  file_version(search_url, "hp[0-9]")
 }
 
 #' List all the countries

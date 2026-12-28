@@ -31,12 +31,27 @@ ihpd_files <- function(regex = "hp[0-9]") {
   resp <- fetch("https://www.dallasfed.org/institute/houseprice#tab2")
   resp %||% return(invisible(NULL))
 
-  xml2::read_html(resp) %>%
+  links <- xml2::read_html(resp) %>%
     rvest::html_nodes("a") %>%
     rvest::html_attr("href") %>%
     grep(".xlsx$", ., value = TRUE) %>%
     grep(regex, ., value = TRUE)
+  if (length(links) == 0) layout_changed("no Excel links on the page")
 
+  # newest first, whatever order the page lists them in
+  links[order(file_version(links, regex), decreasing = TRUE)]
+}
+
+file_version <- function(x, regex) {
+  type <- gsub("\\[0-9]", "", regex)
+  gsub(paste0(".*", type, "(.+)", ".xlsx"), "\\1", x)
+}
+
+layout_changed <- function(what) {
+  stop(
+    "The Dallas Fed has changed its layout (", what, "). Please report it at ",
+    "https://github.com/kvasilopoulos/ihpdr/issues", call. = FALSE
+  )
 }
 
 # GET File ----------------------------------------------------------------
@@ -49,12 +64,10 @@ ihpd_tf <- function(version = NULL, regex = "hp[0-9]", access_info = FALSE){
 
   search_url <- ihpd_files(regex = regex)
   search_url %||% return(invisible(NULL))
-  type <- gsub("\\[0-9]", "", regex)
-
   if (is.null(version)) {
     relative_url <- search_url[1]
   } else {
-    versions <- gsub(paste0(".*",type, "(.+)",".xlsx"), "\\1", search_url)
+    versions <- file_version(search_url, regex)
     if (!version %in% versions) {
       versions_mgs <- paste0(sQuote(versions, FALSE), collapse = " ")
       error_msg <- paste("wrong version number should be one of", versions_mgs)
@@ -63,7 +76,7 @@ ihpd_tf <- function(version = NULL, regex = "hp[0-9]", access_info = FALSE){
     relative_url <- grep(version, search_url, value = TRUE)
   }
 
-  url <- paste0("https://www.dallasfed.org", relative_url)
+  url <- xml2::url_absolute(relative_url, "https://www.dallasfed.org")
 
   if (interactive() && access_info) {
     message("Accessing ", url)
@@ -73,7 +86,7 @@ ihpd_tf <- function(version = NULL, regex = "hp[0-9]", access_info = FALSE){
     unlink(tf) # an error page may have been written to it
     return(invisible(NULL))
   }
-  version <- gsub(paste0(".*", type, "(.+)", ".xlsx"), "\\1", relative_url)
+  version <- file_version(relative_url, regex)
   structure(tf, source = url, version = version, class = "access_url")
 }
 
