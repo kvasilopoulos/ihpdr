@@ -7,6 +7,8 @@
 ### Bug fixes:
 * `ihpd_get("gsadf")` labelled the lag 4 results as lag 1.
 * `ihpd_get("gsadf")` returned only the first 23 countries, leaving out the ones added later (Slovenia, Colombia and Portugal).
+* Offline or on an HTTP error, every function now gives a message and returns `NULL`.
+* The `version` attribute of the returned data was always empty.
 
 # ihpdr 1.2.1
 

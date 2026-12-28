@@ -44,3 +44,7 @@ test_that("bsadf has the right elements",{
 test_that("gsadf and bsadf cover the same countries", {
   expect_setequal(ihpd_get("gsadf")$country, ihpd_get("bsadf")$country)
 })
+
+test_that("the version of the file is recorded", {
+  expect_equal(attr(ihpd_get("raw", version = "1704"), "version"), "1704")
+})

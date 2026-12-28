@@ -5,8 +5,8 @@ set_source <- function(tbl, url) {
   tbl
 }
 
-set_version <- function(tbl, vers) {
-  attr(tbl, "version") <- attr(vers, "version")
+set_version <- function(tbl, url) {
+  attr(tbl, "version") <- attr(url, "version")
   tbl
 }
 
@@ -42,7 +42,7 @@ ihpd_get_raw <- function(.version, .access_info) {
     reduce(full_join, by = c("Date", "country")) %>%
     drop_na() %>%
     set_source(tf) %>%
-    set_version(.version)
+    set_version(tf)
 }
 
 # Bsadf -------------------------------------------------------------------
@@ -97,7 +97,7 @@ ihpd_get_bsadf <- function(.version, .access_info) {
              by = c("country", "Date", "crit", "type", "lag", "value")) %>%
      select(Date, country, type, lag, value, crit) %>%
      set_source(tf) %>%
-     set_version(.version)
+     set_version(tf)
 }
 
 # GSADF -------------------------------------------------------------------
@@ -143,7 +143,7 @@ ihpd_get_gsadf <- function(.version, .access_info) {
     mutate_at(vars(crit, sig), as.numeric) %>%
     select(country, type, tstat, lag, value, crit, sig) %>%
     set_source(tf) %>%
-    set_version(.version)
+    set_version(tf)
 }
 
 # GET ---------------------------------------------------------------------
@@ -238,7 +238,10 @@ ihpd_get <- function(symbol = c("raw", "gsadf", "bsadf"), version = NULL,
 #' ihpd_release_dates()
 ihpd_release_dates <- function() {
 
-  tbl <- xml2::read_html("https://www.dallasfed.org/institute/houseprice") %>%
+  resp <- fetch("https://www.dallasfed.org/institute/houseprice")
+  resp %||% return(invisible(NULL))
+
+  tbl <- xml2::read_html(resp) %>%
     rvest::html_nodes("table") %>%
     rvest::html_table()
 
@@ -255,6 +258,7 @@ ihpd_release_dates <- function() {
 #'
 ihpd_versions <- function() {
   search_url <- ihpd_files(regex = "hp[0-9]")
+  search_url %||% return(invisible(NULL))
   type <- gsub("\\[0-9]", "", "hp[0-9]")
   gsub(paste0(".*",type, "(.+)",".xlsx"), "\\1", search_url)
 }

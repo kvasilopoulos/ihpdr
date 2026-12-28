@@ -9,13 +9,13 @@ is_response <- function(x) {
   class(x) == "response"
 }
 
-ihpd_files <- function(regex = "hp[0-9]") {
+# GET that fails cleanly: a message and NULL when offline or on an HTTP error
+fetch <- function(url, ...) {
   if (!curl::has_internet()) {
     message("No internet connection.")
     return(invisible(NULL))
   }
-  remote <- "https://www.dallasfed.org/institute/houseprice#tab2"
-  resp <- try_GET(remote)
+  resp <- try_GET(url, ...)
   if (!is_response(resp)) {
     message(resp)
     return(invisible(NULL))
@@ -25,6 +25,11 @@ ihpd_files <- function(regex = "hp[0-9]") {
     return(invisible(NULL))
   }
   resp
+}
+
+ihpd_files <- function(regex = "hp[0-9]") {
+  resp <- fetch("https://www.dallasfed.org/institute/houseprice#tab2")
+  resp %||% return(invisible(NULL))
 
   xml2::read_html(resp) %>%
     rvest::html_nodes("a") %>%
@@ -43,11 +48,12 @@ ihpd_files <- function(regex = "hp[0-9]") {
 ihpd_tf <- function(version = NULL, regex = "hp[0-9]", access_info = FALSE){
 
   search_url <- ihpd_files(regex = regex)
+  search_url %||% return(invisible(NULL))
+  type <- gsub("\\[0-9]", "", regex)
 
   if (is.null(version)) {
     relative_url <- search_url[1]
   } else {
-    type <- gsub("\\[0-9]", "", regex)
     versions <- gsub(paste0(".*",type, "(.+)",".xlsx"), "\\1", search_url)
     if (!version %in% versions) {
       versions_mgs <- paste0(sQuote(versions, FALSE), collapse = " ")
@@ -63,12 +69,12 @@ ihpd_tf <- function(version = NULL, regex = "hp[0-9]", access_info = FALSE){
     message("Accessing ", url)
   }
   tf <- tempfile(fileext = ".xlsx")
-  resp_file <- try_GET(url, write_disk(tf))
-  if (!is_response(resp_file)) {
-    message(resp_file)
+  if (is.null(fetch(url, write_disk(tf)))) {
+    unlink(tf) # an error page may have been written to it
     return(invisible(NULL))
   }
-  structure(tf, source = url, class = "access_url")
+  version <- gsub(paste0(".*", type, "(.+)", ".xlsx"), "\\1", relative_url)
+  structure(tf, source = url, version = version, class = "access_url")
 }
 
 enclose <- function(x) {
