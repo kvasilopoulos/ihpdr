@@ -36,6 +36,7 @@ test_that("bsadf has the right elements",{
   lags <- unique(gsadf$lag)
   sig <- unique(gsadf$sig)
   expect_false(all(startsWith(countries, "Aggregate")))
-  expect_true(all(lags %in% c(1,4)))
+  expect_setequal(lags, c(1,4))
+  expect_equal(sum(gsadf$lag == 1), sum(gsadf$lag == 4))
   expect_true(all(sig %in% c(0.90, 0.95, 0.99)))
 })

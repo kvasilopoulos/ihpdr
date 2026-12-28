@@ -4,6 +4,9 @@
 * `ihpd_countries()`: lists all countries
 * `ihpf_versions()`: lists all available versions
 
+### Bug fixes:
+* `ihpd_get("gsadf")` labelled the lag 4 results as lag 1.
+
 # ihpdr 1.2.1
 
 * Minor changes to accommodate the new format in 2020-Q1 from the IHPD.

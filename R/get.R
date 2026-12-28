@@ -132,8 +132,8 @@ ihpd_get_gsadf <- function(.version, .access_info) {
   list(
     format_excel_gsadf(lag1[8:30, 1:3], "rhpi", lag = 1),
     format_excel_gsadf(lag1[8:30, c(1,4:5)], "ratio", lag = 1),
-    format_excel_gsadf(lag4[8:30, 1:3], "rhpi", lag = 1),
-    format_excel_gsadf(lag4[8:30, c(1,4:5)], "ratio", lag = 1)
+    format_excel_gsadf(lag4[8:30, 1:3], "rhpi", lag = 4),
+    format_excel_gsadf(lag4[8:30, c(1,4:5)], "ratio", lag = 4)
        ) %>%
     reduce(full_join, by = c("tstat", "country", "type", "lag", "value")) %>%
     full_join(cv, by = "tstat") %>%
