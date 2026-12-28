@@ -80,7 +80,8 @@ This is a basic example which shows you how to download the data:
 `  `[`scale_x_date`](https://ggplot2.tidyverse.org/reference/scale_date.html)`(``date_labels ``=`` ``"%y"``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``country``, ncol ``=`` ``4``)`` `
 
-![](reference/figures/README-rhpi-1.png)
+![Real house price index by
+country](reference/figures/README-rhpi-1.png)
 
 ### Exuberance Indicators - Date-stamping
 
@@ -96,7 +97,8 @@ This is a basic example which shows you how to download the data:
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``country``, ncol ``=`` ``4``)`` ``+`\
 `  `[`theme_bw`](https://ggplot2.tidyverse.org/reference/ggtheme.html)`(``)`
 
-![](reference/figures/README-exuber-ind-1.png)
+![BSADF statistics of real house prices by country with critical
+values](reference/figures/README-exuber-ind-1.png)
 
 # Package index
 

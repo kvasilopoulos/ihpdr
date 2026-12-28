@@ -38,7 +38,25 @@
 <ul><li>
 <code><a href="../reference/ihpd_countries.html">ihpd_countries()</a></code>: lists all countries</li>
 <li>
-<code>ihpf_versions()</code>: lists all available versions</li>
+<code><a href="../reference/ihpd_versions.html">ihpd_versions()</a></code>: lists all available versions</li>
+</ul></div>
+<div class="section level4">
+<h4 id="bug-fixes-1-3-0">Bug fixes:<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-0"></a></h4>
+<ul><li>
+<code>ihpd_get("gsadf")</code> labeled the lag 4 results as lag 1.</li>
+<li>
+<code>ihpd_get("gsadf")</code> returned only the first 23 countries, leaving out the ones added later (Slovenia, Colombia and Portugal).</li>
+<li>Offline or on an HTTP error, every function now gives a message and returns <code>NULL</code>.</li>
+<li>The <code>version</code> attribute of the returned data was always empty.</li>
+<li>
+<code>ihpd_get("gsadf")</code> no longer warns about a many-to-many join.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="changes-to-the-dallas-fed-files-1-3-0">Changes to the Dallas Fed files:<a class="anchor" aria-label="anchor" href="#changes-to-the-dallas-fed-files-1-3-0"></a></h4>
+<ul><li>Sheets, countries and blocks are now found by their names and headings, so added countries are picked up. A layout the package does not recognize stops with an error instead of returning wrong data.</li>
+<li>The latest version is the highest version number, not the first link on the page.</li>
+<li>
+<code>ihpd_get("bsadf")</code> no longer fails for version 1401, or returns duplicated rows for version 1601.</li>
 </ul></div>
 </div>
     <div class="section level2">
