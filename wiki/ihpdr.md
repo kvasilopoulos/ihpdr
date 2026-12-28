@@ -6,7 +6,7 @@ created: 2026-12-27
 updated: 2026-12-28
 sources: []
 tags: [project, tool]
-verified_commit: 669e4200380bcf1e65372f5e0637857fb225dbfe
+verified_commit: 2138d04c36a3517b6ea9c28b785b98bed7467b22
 files: [DESCRIPTION, R, .github/workflows]
 ---
 # ihpdr
